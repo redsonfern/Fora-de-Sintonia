@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fora de Sintonia | Redson Fernando</title>
+<meta name="claude:search" content="Site de portfólio da instalação interativa Fora de Sintonia, de arte generativa com três televisores de tubo e webcam. Apresenta a obra, as três telas (glitch, silhueta e ASCII), como interagir, ficha técnica e a biografia do artista. Estética glitch e VHS com tela azul de sem sinal, barras de cor, scanlines e chuvisco animado."><meta name="description" content="Fora de Sintonia: instalação interativa de arte generativa em tempo real com três televisores de tubo, por Redson Fernando.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --azul:#1426C8;      /* tela azul de "sem sinal" */
+    --preto:#000;
+    --fosforo:#E6EEE8;   /* branco de fósforo */
+    --cinza:#8C948F;
+    --vermelho:#FF2B4E;
+    --ciano:#00E1F0;
+    --amarelo:#F1E21B;
+    --g:0;               /* intensidade do glitch, controlada pelo scroll */
+    --osd:'VT323', monospace;
+    --texto:'Atkinson Hyperlegible', system-ui, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--preto);color:var(--fosforo);-webkit-text-size-adjust:100%}
+  body{font-family:var(--texto);font-size:1.0625rem;line-height:1.6;overflow-x:hidden}
+  a{color:var(--fosforo)}
+  a:focus-visible,button:focus-visible{outline:3px solid var(--amarelo);outline-offset:3px}
+  img{display:block;max-width:100%}
+
+  /* scanlines sobre a página inteira */
+  body::after{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:50;
+    background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.28) 2px 3px);
+    mix-blend-mode:multiply;
+  }
+
+  /* ---------- HERO: tela azul com OSD ---------- */
+  .hero{
+    position:relative;min-height:100svh;background:var(--azul);
+    display:flex;flex-direction:column;justify-content:space-between;
+    padding:clamp(1rem,4vw,2.5rem);overflow:hidden;isolation:isolate;
+  }
+  .hero canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;
+    opacity:calc(.10 + var(--g)*.55);mix-blend-mode:screen;z-index:-1}
+  .osd{font-family:var(--osd);font-size:clamp(1.4rem,4.5vw,2rem);line-height:1;color:#fff;
+    text-shadow:2px 0 0 rgba(0,0,0,.35);display:flex;justify-content:space-between;gap:1rem}
+  .vivo::before{content:"";display:inline-block;width:.55em;height:.55em;border-radius:50%;
+    background:var(--vermelho);margin-right:.35em;vertical-align:.05em;animation:pisca 1.2s steps(2) infinite}
+  @keyframes pisca{50%{opacity:0}}
+
+  .titulo{
+    font-family:var(--osd);font-weight:400;color:#fff;
+    font-size:clamp(4.2rem,19vw,13rem);line-height:.82;letter-spacing:-.01em;
+    position:relative;margin-top:auto;
+  }
+  .titulo span{display:block;position:relative}
+  .titulo span::before,.titulo span::after{
+    content:attr(data-t);position:absolute;inset:0;pointer-events:none;
+  }
+  .titulo span::before{color:var(--vermelho);mix-blend-mode:screen;
+    transform:translateX(calc(-3px - var(--g)*14px));animation:corte1 2.6s steps(1) infinite}
+  .titulo span::after{color:var(--ciano);mix-blend-mode:screen;
+    transform:translateX(calc(3px + var(--g)*14px));animation:corte2 3.1s steps(1) infinite}
+  @keyframes corte1{
+    0%{clip-path:inset(0 0 0 0)} 8%{clip-path:inset(62% 0 12% 0);transform:translateX(-12px)}
+    10%{clip-path:inset(0 0 0 0)} 55%{clip-path:inset(20% 0 55% 0);transform:translateX(9px)}
+    57%{clip-path:inset(0 0 0 0)}
+  }
+  @keyframes corte2{
+    0%{clip-path:inset(0 0 0 0)} 30%{clip-path:inset(40% 0 30% 0);transform:translateX(14px)}
+    32%{clip-path:inset(0 0 0 0)} 81%{clip-path:inset(75% 0 4% 0);transform:translateX(-10px)}
+    83%{clip-path:inset(0 0 0 0)}
+  }
+  .linha-sub{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:1rem;margin-top:1.5rem}
+  .sub{max-width:34ch;font-size:clamp(1.05rem,2.6vw,1.3rem);color:#fff}
+  .sub strong{font-weight:700}
+  .descer{font-family:var(--osd);font-size:1.5rem;color:#fff;text-decoration:none;border-bottom:2px solid #fff}
+
+  /* barras de cor como transição entre hero e conteúdo */
+  .barras{display:grid;grid-template-columns:repeat(7,1fr);height:clamp(28px,6vw,56px)}
+  .barras i{display:block}
+  .barras i:nth-child(1){background:#C0C0C0}.barras i:nth-child(2){background:var(--amarelo)}
+  .barras i:nth-child(3){background:var(--ciano)}.barras i:nth-child(4){background:#1DC43A}
+  .barras i:nth-child(5){background:#C21DC4}.barras i:nth-child(6){background:var(--vermelho)}
+  .barras i:nth-child(7){background:var(--azul)}
+
+  /* ---------- conteúdo ---------- */
+  main{max-width:1080px;margin:0 auto;padding:0 clamp(1.1rem,4vw,2.5rem)}
+  section{padding:clamp(3.5rem,9vw,6.5rem) 0}
+  h2{font-family:var(--osd);font-weight:400;font-size:clamp(2.6rem,8vw,4.4rem);line-height:.95;color:#fff;margin-bottom:1.5rem}
+  p+p{margin-top:1em}
+  .prosa{max-width:62ch}
+  .prosa .grande{font-size:clamp(1.25rem,3vw,1.55rem);line-height:1.45;color:#fff}
+
+  blockquote{margin:2.2rem 0 0;padding-left:1.1rem;border-left:4px solid var(--amarelo);max-width:46ch}
+  blockquote p{font-family:var(--osd);font-size:clamp(1.8rem,5vw,2.5rem);line-height:1.05;color:var(--amarelo)}
+  blockquote cite{display:block;margin-top:.6rem;font-style:normal;color:var(--cinza);font-size:.95rem}
+
+  /* três telas */
+  .telas{display:grid;gap:clamp(2rem,4vw,2.5rem);grid-template-columns:1fr}
+  @media (min-width:820px){.telas{grid-template-columns:repeat(3,1fr);align-items:start}
+    .telas figure:nth-child(2){margin-top:-1.5rem}}
+  .tv{position:relative;aspect-ratio:4/3;background:#060806;border:10px solid #1b1d1c;
+    border-radius:28px/34px;overflow:hidden;box-shadow:inset 0 0 40px rgba(0,0,0,.9)}
+  .tv canvas,.tv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+  .tv::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:radial-gradient(ellipse at center,rgba(255,255,255,.06) 0%,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%)}
+  .tv .canal{position:absolute;top:.5rem;right:.7rem;z-index:2;font-family:var(--osd);font-size:1.6rem;color:#7CFF8A;
+    text-shadow:0 0 6px rgba(124,255,138,.6)}
+  figcaption{margin-top:1rem}
+  figcaption h3{font-family:var(--osd);font-weight:400;font-size:2rem;line-height:1;color:#fff;margin-bottom:.35rem}
+  figcaption p{color:#C9D1CB;font-size:1rem}
+
+  /* como interagir */
+  .regras{list-style:none;display:grid;gap:1.1rem;max-width:62ch}
+  .regras li{padding-left:1.6rem;position:relative}
+  .regras li::before{content:"▸";position:absolute;left:0;color:var(--ciano);font-family:var(--osd);font-size:1.4rem;line-height:1.1}
+  .aviso{margin-top:2.5rem;max-width:62ch;background:var(--azul);color:#fff;padding:1.1rem 1.3rem;
+    font-size:1.05rem}
+  .aviso b{font-family:var(--osd);font-weight:400;font-size:1.6rem;display:block;line-height:1;margin-bottom:.3rem}
+
+  /* ficha */
+  .ficha{display:grid;grid-template-columns:1fr;max-width:760px;border-top:1px solid #2a2e2c}
+  .ficha div{display:grid;grid-template-columns:minmax(8rem,12rem) 1fr;gap:1rem;padding:.85rem 0;border-bottom:1px solid #2a2e2c}
+  .ficha dt{color:var(--cinza)}
+  .ficha dd{color:#fff}
+  @media (max-width:520px){.ficha div{grid-template-columns:1fr;gap:.15rem}}
+  .nota{margin-top:1.2rem;color:var(--cinza);font-size:.95rem;max-width:62ch}
+
+  /* artista */
+  .artista{display:grid;gap:clamp(1.5rem,4vw,3rem);grid-template-columns:1fr}
+  @media (min-width:820px){.artista{grid-template-columns:280px 1fr;align-items:start}}
+  .retrato{aspect-ratio:3/4;max-width:280px;position:relative;overflow:hidden;background:#060806;border:1px solid #2a2e2c}
+  .retrato canvas,.retrato img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+  .retrato img{image-rendering:auto}
+  .insta{display:inline-block;margin-top:1.6rem;font-family:var(--osd);font-size:1.9rem;line-height:1;color:#fff;
+    text-decoration:none;padding:.45rem .8rem .35rem;background:var(--vermelho)}
+  .insta:hover{background:var(--ciano);color:#000}
+
+  footer{border-top:1px solid #2a2e2c;margin-top:2rem;padding:1.6rem clamp(1.1rem,4vw,2.5rem) 2.4rem;
+    font-family:var(--osd);font-size:1.3rem;color:var(--cinza);display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem}
+
+  /* tremor geral quando o scroll é rápido */
+  .treme{transform:translateX(calc(var(--g)*3px)) skewX(calc(var(--g)*-1.5deg))}
+
+  @media (prefers-reduced-motion:reduce){
+    .titulo span::before,.titulo span::after,.vivo::before{animation:none}
+    .treme{transform:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero" id="topo">
+  <canvas id="chuvisco" width="160" height="120" aria-hidden="true"></canvas>
+  <div class="osd"><span>CH 03</span><span class="vivo">AO VIVO</span></div>
+
+  <h1 class="titulo treme" aria-label="Fora de Sintonia">
+    <span data-t="FORA DE">FORA DE</span>
+    <span data-t="SINTONIA">SINTONIA</span>
+  </h1>
+
+  <div class="linha-sub">
+    <p class="sub">Instalação interativa de arte generativa em tempo real, de <strong>Redson Fernando</strong>.</p>
+    <a class="descer" href="#obra">Saiba mais ▾</a>
+  </div>
+</header>
+
+<div class="barras" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+<main>
+
+  <section id="obra" aria-labelledby="t-obra">
+    <h2 id="t-obra">A obra</h2>
+    <div class="prosa">
+      <p class="grande">Três televisores de tubo mostram você ao vivo, cada um com um defeito diferente. Quanto mais você se mexe, mais a imagem falha.</p>
+      <p>Fora de Sintonia trata o ruído que acompanha a representação digital da nossa imagem. Em vez de corrigir a interferência, a instalação a usa como matéria: uma webcam capta o público e a mesma imagem aparece corrompida, recortada e reescrita de três maneiras, nos aparelhos que guardam a memória do chuvisco e da falha de sintonia.</p>
+      <p>Em meio a imagens cada vez mais nítidas e controladas, a obra propõe uma pausa para perceber o que a falha tem a dizer.</p>
+    </div>
+    <blockquote>
+      <p>O ruído também é uma qualidade positiva e geradora.</p>
+      <cite>Rosa Menkman, <i>Glitch Studies Manifesto</i> (2010)</cite>
+    </blockquote>
+  </section>
+
+  <section id="telas" aria-labelledby="t-telas">
+    <h2 id="t-telas">As três telas</h2>
+    <div class="telas">
+      <figure>
+        <div class="tv">
+          <!-- Para usar sua captura, troque o canvas abaixo por: <img src="tv-glitch.jpg" alt="Descrição da imagem"> -->
+          <canvas class="ruido" width="96" height="72" aria-hidden="true"></canvas>
+          <span class="canal" aria-hidden="true">CH 01</span>
+        </div>
+        <figcaption>
+          <h3>Glitch</h3>
+          <p>Na TV central, a imagem trava, treme e deixa rastros. O corpo e as mãos aumentam ou diminuem a instabilidade.</p>
+        </figcaption>
+      </figure>
+      <figure>
+        <div class="tv">
+          <!-- Troque por: <img src="tv-silhueta.jpg" alt="Descrição da imagem"> -->
+          <canvas class="ruido" width="96" height="72" aria-hidden="true"></canvas>
+          <span class="canal" aria-hidden="true">CH 02</span>
+        </div>
+        <figcaption>
+          <h3>Silhueta</h3>
+          <p>O contorno de quem está diante da câmera vira uma máscara, preenchida por imagens que se alternam com o movimento.</p>
+        </figcaption>
+      </figure>
+      <figure>
+        <div class="tv">
+          <!-- Troque por: <img src="tv-ascii.jpg" alt="Descrição da imagem"> -->
+          <canvas class="ruido" width="96" height="72" aria-hidden="true"></canvas>
+          <span class="canal" aria-hidden="true">CH 03</span>
+        </div>
+        <figcaption>
+          <h3>ASCII</h3>
+          <p>A imagem vira texto. O gesto muda a cor do fundo e os caracteres que desenham o corpo.</p>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="interagir" aria-labelledby="t-interagir">
+    <h2 id="t-interagir">Como interagir</h2>
+    <ul class="regras">
+      <li>Fique em frente à TV central, onde está a câmera, e se movimente.</li>
+      <li>Gestos rápidos aceleram as transformações; movimentos lentos deixam tudo mais suave.</li>
+      <li>Chame mais gente: cada pessoa que entra se mistura às outras numa imagem coletiva.</li>
+      <li>Sem ninguém na frente, as telas seguem mudando sozinhas, em menor intensidade. Nenhum momento se repete.</li>
+    </ul>
+    <p class="aviso"><b>Nada é gravado</b>Todo o processamento acontece no local e em tempo real. Nenhuma imagem é armazenada.</p>
+  </section>
+
+  <section id="ficha" aria-labelledby="t-ficha">
+    <h2 id="t-ficha">Ficha técnica</h2>
+    <dl class="ficha">
+      <div><dt>Título</dt><dd>Fora de Sintonia</dd></div>
+      <div><dt>Concepção</dt><dd>Redson Fernando</dd></div>
+      <div><dt>Ano</dt><dd>2026</dd></div>
+      <div><dt>Linguagem</dt><dd>Instalação interativa, videoarte e arte generativa em tempo real</dd></div>
+      <div><dt>Equipamentos</dt><dd>Três televisores de tubo, webcam e notebook</dd></div>
+      <div><dt>Software</dt><dd>TouchDesigner, com processamento de vídeo em tempo real</dd></div>
+      <div><dt>Apoio</dt><dd>EBAT</dd></div>
+    </dl>
+    <p class="nota">Parte do desenvolvimento no TouchDesigner contou com o Claude (Anthropic), conectado por MCP e trabalhando a partir das instruções do autor, a quem cabem a concepção e as decisões estéticas.</p>
+  </section>
+
+  <section id="artista" aria-labelledby="t-artista">
+    <h2 id="t-artista">Sobre o artista</h2>
+    <div class="artista">
+      <div class="retrato">
+        <img src="redson.jpg" alt="Retrato de Redson Fernando" width="600" height="800">
+      </div>
+      <div class="prosa">
+        <p class="grande">Redson Fernando é artista multidisciplinar e pesquisador.</p>
+        <p>Seu trabalho transita entre projeção mapeada, experimentação audiovisual e publicações independentes, explorando relações entre tecnologia, cultura e território.</p>
+        <p>Foi residente do Oi Kabum! LAB e é cocriador do R.A.M. (Reconfiguração de Afeto e Memória), obra que combina performance, projeções e sensores, apresentada na Mostra Interferências³ e no Centro Municipal de Arte Hélio Oiticica.</p>
+        <p>Formado em Comunicação Social pela UFRJ, com pós-graduação em Narrativas Digitais pela PUC-Rio, integra a equipe de Democracia e Tecnologia do ITS Rio.</p>
+        <a class="insta" href="https://www.instagram.com/redsonfern/" target="_blank" rel="noopener">@redsonfern no Instagram</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <span>Fora de Sintonia, 2026</span>
+  <a href="#topo">Voltar ao início ▴</a>
+</footer>
+
+<script>
+(function(){
+  const reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root = document.documentElement;
+
+  // chuvisco: ruído em baixa resolução, ampliado com pixelated
+  const telas = [document.getElementById('chuvisco'), ...document.querySelectorAll('canvas.ruido')];
+  const ctxs = telas.map(c => {
+    const ctx = c.getContext('2d');
+    return {c, ctx, img: ctx.createImageData(c.width, c.height)};
+  });
+
+  function pinta(o, intensidade, faixa){
+    const d = o.img.data, w = o.c.width, h = o.c.height;
+    const linhaFaixa = Math.floor(faixa * h);
+    for (let y = 0; y < h; y++){
+      const desvio = Math.abs(y - linhaFaixa) < 3 ? 70 : 0;
+      for (let x = 0; x < w; x++){
+        const i = (y*w + x)*4;
+        const v = Math.random()*200*intensidade + desvio;
+        d[i] = v; d[i+1] = v; d[i+2] = v + 10; d[i+3] = 255;
+      }
+    }
+    o.ctx.putImageData(o.img, 0, 0);
+  }
+
+  // intensidade do glitch acompanha a velocidade do scroll,
+  // como na obra: gesto rápido, transformação rápida
+  let g = 0, ultimoY = window.scrollY, ultimoT = performance.now();
+  window.addEventListener('scroll', () => {
+    const t = performance.now(), y = window.scrollY;
+    const vel = Math.abs(y - ultimoY) / Math.max(16, t - ultimoT);
+    g = Math.min(1, g + vel * 0.5);
+    ultimoY = y; ultimoT = t;
+  }, {passive:true});
+
+  // só anima o que está visível
+  const visiveis = new Set();
+  const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? visiveis.add(e.target) : visiveis.delete(e.target)));
+  telas.forEach(c => io.observe(c));
+
+  ctxs.forEach(o => pinta(o, .7, -1));   // primeiro quadro, para nenhuma tela começar vazia
+  if (reduz) return;
+
+  let faixa = 0, ultimo = 0;
+  function quadro(t){
+    requestAnimationFrame(quadro);
+    if (t - ultimo < 55) return;   // cerca de 18 quadros por segundo, como sinal fraco
+    ultimo = t;
+    g *= 0.86;
+    root.style.setProperty('--g', g.toFixed(3));
+    faixa = (faixa + 0.02) % 1.2;
+    ctxs.forEach(o => { if (visiveis.has(o.c)) pinta(o, .75 + g*.25, faixa); });
+  }
+  requestAnimationFrame(quadro);
+})();
+</script>
+</body>
+</html>
