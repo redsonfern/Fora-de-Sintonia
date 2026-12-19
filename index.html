@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fora de Sintonia | Redson Fernando</title>
-<meta name="claude:search" content="Site de portfólio da instalação interativa Fora de Sintonia, de arte generativa com três televisores de tubo e webcam. Apresenta a obra, as três telas (glitch, silhueta e ASCII), como interagir, ficha técnica e a biografia do artista. Estética glitch e VHS com tela azul de sem sinal, barras de cor, scanlines e chuvisco animado."><meta name="description" content="Fora de Sintonia: instalação interativa de arte generativa em tempo real com três televisores de tubo, por Redson Fernando.">
+<meta name="claude:search" content="Site de portfólio da instalação interativa Fora de Sintonia, de arte generativa com três televisores de tubo e webcam. Apresenta a obra, como interagir, ficha técnica e a biografia do artista. Estética glitch e VHS com tela azul de sem sinal, barras de cor, scanlines e chuvisco animado."><meta name="description" content="Fora de Sintonia: instalação interativa de arte generativa em tempo real com três televisores de tubo, por Redson Fernando.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=VT323&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
@@ -97,21 +97,6 @@
   blockquote p{font-family:var(--osd);font-size:clamp(1.8rem,5vw,2.5rem);line-height:1.05;color:var(--amarelo)}
   blockquote cite{display:block;margin-top:.6rem;font-style:normal;color:var(--cinza);font-size:.95rem}
 
-  /* três telas */
-  .telas{display:grid;gap:clamp(2rem,4vw,2.5rem);grid-template-columns:1fr}
-  @media (min-width:820px){.telas{grid-template-columns:repeat(3,1fr);align-items:start}
-    .telas figure:nth-child(2){margin-top:-1.5rem}}
-  .tv{position:relative;aspect-ratio:4/3;background:#060806;border:10px solid #1b1d1c;
-    border-radius:28px/34px;overflow:hidden;box-shadow:inset 0 0 40px rgba(0,0,0,.9)}
-  .tv canvas,.tv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
-  .tv::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-    background:radial-gradient(ellipse at center,rgba(255,255,255,.06) 0%,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%)}
-  .tv .canal{position:absolute;top:.5rem;right:.7rem;z-index:2;font-family:var(--osd);font-size:1.6rem;color:#7CFF8A;
-    text-shadow:0 0 6px rgba(124,255,138,.6)}
-  figcaption{margin-top:1rem}
-  figcaption h3{font-family:var(--osd);font-weight:400;font-size:2rem;line-height:1;color:#fff;margin-bottom:.35rem}
-  figcaption p{color:#C9D1CB;font-size:1rem}
-
   /* como interagir */
   .regras{list-style:none;display:grid;gap:1.1rem;max-width:62ch}
   .regras li{padding-left:1.6rem;position:relative}
@@ -182,45 +167,6 @@
       <p>O ruído também é uma qualidade positiva e geradora.</p>
       <cite>Rosa Menkman, <i>Glitch Studies Manifesto</i> (2010)</cite>
     </blockquote>
-  </section>
-
-  <section id="telas" aria-labelledby="t-telas">
-    <h2 id="t-telas">As três telas</h2>
-    <div class="telas">
-      <figure>
-        <div class="tv">
-          <!-- Para usar sua captura, troque o canvas abaixo por: <img src="tv-glitch.jpg" alt="Descrição da imagem"> -->
-          <canvas class="ruido" width="96" height="72" aria-hidden="true"></canvas>
-          <span class="canal" aria-hidden="true">CH 01</span>
-        </div>
-        <figcaption>
-          <h3>Glitch</h3>
-          <p>Na TV central, a imagem trava, treme e deixa rastros. O corpo e as mãos aumentam ou diminuem a instabilidade.</p>
-        </figcaption>
-      </figure>
-      <figure>
-        <div class="tv">
-          <!-- Troque por: <img src="tv-silhueta.jpg" alt="Descrição da imagem"> -->
-          <canvas class="ruido" width="96" height="72" aria-hidden="true"></canvas>
-          <span class="canal" aria-hidden="true">CH 02</span>
-        </div>
-        <figcaption>
-          <h3>Silhueta</h3>
-          <p>O contorno de quem está diante da câmera vira uma máscara, preenchida por imagens que se alternam com o movimento.</p>
-        </figcaption>
-      </figure>
-      <figure>
-        <div class="tv">
-          <!-- Troque por: <img src="tv-ascii.jpg" alt="Descrição da imagem"> -->
-          <canvas class="ruido" width="96" height="72" aria-hidden="true"></canvas>
-          <span class="canal" aria-hidden="true">CH 03</span>
-        </div>
-        <figcaption>
-          <h3>ASCII</h3>
-          <p>A imagem vira texto. O gesto muda a cor do fundo e os caracteres que desenham o corpo.</p>
-        </figcaption>
-      </figure>
-    </div>
   </section>
 
   <section id="interagir" aria-labelledby="t-interagir">
